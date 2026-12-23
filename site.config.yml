@@ -1,5 +1,5 @@
 title: "Bizarre World: Stand Evolution"
-short_title: "BW:SE"
+short_title: BW:SE
 subtitle: База знаний
 description: >-
   Справочник сервера Bizarre World: Stand Evolution (BW:SE) — гайды, обучения,
@@ -13,9 +13,6 @@ links:
   - label: Discord сервер
     url: https://discord.gg/9S4UrNMdbs
     icon: discord
-  - label: Редактор статей
-    url: https://app.pagescms.org/
-    icon: pencil
 sections:
   guides:
     label: Гайды
