@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}{{ section.label }} — {{ site.title }}{% endblock %}
+{% block description %}{{ section.description }}{% endblock %}
+
+{% block content %}
+<div class="content-wrap accent-{{ section.accent }}">
+  <div class="content-col">
+    <header class="page-head-simple">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="{{ rel('') }}">Главная</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ section.label }}</span>
+      </nav>
+      <h1>{{ section.label }}</h1>
+      <p class="content-lead">{{ section.description }}</p>
+    </header>
+
+    {% if items %}
+    <div class="link-list link-list--section">
+      {% for p in items %}
+      <a class="link-row" href="{{ p.url }}">
+        <span class="link-row-icon">{{ icon(section.slug) }}</span>
+        <span class="link-row-title">{{ p.title }}</span>
+        <span class="link-row-sep" aria-hidden="true"></span>
+        <span class="link-row-desc">{{ p.description }}</span>
+        <span class="link-row-meta">{{ p.reading_time }} мин</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <strong>Здесь пока пусто</strong>
+      <p>Материалы этого раздела появятся совсем скоро.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <aside class="aside" aria-label="Содержание раздела">
+    <div class="aside-card">
+      <p class="aside-title">Содержание</p>
+      <ul class="toc-list">
+        {% for p in items %}
+        <li><a href="{{ p.url }}">{{ p.title }}</a></li>
+        {% endfor %}
+        {% if not items %}
+        <li class="toc-empty">Пока пусто</li>
+        {% endif %}
+      </ul>
+    </div>
+    {% if section.last_modified %}
+    <div class="aside-card">
+      <p class="aside-title">Последнее изменение</p>
+      <span class="aside-date">{{ section.last_modified }}</span>
+    </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

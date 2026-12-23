@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}{{ page.title }} — {{ section.label }} — {{ site.title }}{% endblock %}
+{% block description %}{{ page.description or site.description }}{% endblock %}
+
+{% block content %}
+<div class="content-wrap accent-{{ section.accent }}">
+  <div class="content-col">
+    <article class="article">
+      <header class="article-head">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+          <a href="{{ rel('') }}">Главная</a>
+          <span aria-hidden="true">/</span>
+          <a href="{{ rel(section.slug ~ '/') }}">{{ section.label }}</a>
+          <span aria-hidden="true">/</span>
+          <span>{{ page.title }}</span>
+        </nav>
+
+        <h1>{{ page.title }}</h1>
+
+        <div class="article-meta">
+          {% if page.date_text %}
+          <span class="meta-item">{{ icon('calendar') }}<time datetime="{{ page.date_iso }}">{{ page.date_text }}</time></span>
+          {% endif %}
+          {% if page.author %}
+          <span class="meta-item">{{ icon('user') }}{{ page.author }}</span>
+          {% endif %}
+          <span class="meta-item">{{ icon('clock') }}{{ page.reading_time }} мин чтения</span>
+          {% if page.tags %}
+          <span class="tags">
+            {% for t in page.tags %}<span class="tag">#{{ t }}</span>{% endfor %}
+          </span>
+          {% endif %}
+        </div>
+
+        {% if page.description %}
+        <p class="content-lead">{{ page.description }}</p>
+        {% endif %}
+      </header>
+
+      <div class="prose">
+        {{ page.html | safe }}
+      </div>
+
+      <footer class="article-foot">
+        <a class="back-link" href="{{ rel(section.slug ~ '/') }}"><span aria-hidden="true">←</span> Все материалы раздела «{{ section.label }}»</a>
+      </footer>
+    </article>
+  </div>
+
+  <aside class="aside" aria-label="Содержание статьи">
+    {% if page.toc %}
+    <div class="aside-card aside-toc">
+      <p class="aside-title">Содержание</p>
+      {{ page.toc | safe }}
+    </div>
+    {% endif %}
+    {% if page.date_text %}
+    <div class="aside-card">
+      <p class="aside-title">Последнее изменение</p>
+      <span class="aside-date">{{ page.date_text }}</span>
+    </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

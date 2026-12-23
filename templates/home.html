@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}{{ site.home_title }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+<div class="content-wrap">
+  <div class="content-col">
+    <header class="page-head-simple">
+      <h1>{{ site.home_title }}</h1>
+    </header>
+
+    <p class="content-lead">{{ site.home_intro }}</p>
+
+    {% for s in sections %}
+    <section class="wiki-section accent-{{ s.accent }}" id="{{ s.slug }}">
+      <h2 class="wiki-h2">
+        <span>{{ s.label }}</span>
+        <a class="wiki-h2-link" href="{{ s.url }}">Все материалы <span aria-hidden="true">→</span></a>
+      </h2>
+      <div class="link-list">
+        {% for p in s.pages %}
+        <a class="link-row" href="{{ p.url }}">
+          <span class="link-row-icon">{{ icon(s.slug) }}</span>
+          <span class="link-row-title">{{ p.title }}</span>
+          <span class="link-row-sep" aria-hidden="true"></span>
+          <span class="link-row-desc">{{ p.description }}</span>
+          {% if s.slug == 'updates' and p.date_short %}
+          <span class="link-row-meta">{{ p.date_short }}</span>
+          {% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+
+  <aside class="aside" aria-label="Содержание страницы">
+    <div class="aside-card">
+      <p class="aside-title">Содержание</p>
+      <ul class="toc-list">
+        {% for s in sections %}
+        <li><a href="#{{ s.slug }}">{{ s.label }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% if last_modified %}
+    <div class="aside-card">
+      <p class="aside-title">Последнее изменение</p>
+      <span class="aside-date">{{ last_modified }}</span>
+    </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

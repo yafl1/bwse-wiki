@@ -1,0 +1,40 @@
+title: BWC Wiki
+subtitle: База знаний
+description: Справочник сервера BWC — гайды, обучения, обновления и статьи для игроков Garry's Mod по JoJo's Bizarre Adventure.
+home_title: Главная страница
+home_intro: Добро пожаловать в справочник сервера BWC! Здесь собраны гайды, обучения, обновления и статьи. Самые важные материалы вынесены на главную, остальные всегда доступны в меню слева.
+
+# Внешние ссылки внизу бокового меню (замените адреса на настоящие)
+links:
+  - label: Discord сервера
+    url: https://discord.gg/
+    icon: discord
+  - label: Редактор статей
+    url: https://app.pagescms.org/
+    icon: pencil
+
+sections:
+  guides:
+    label: Гайды
+    description: Пошаговые инструкции, которые помогут разобраться в сервере с нуля.
+    accent: wisteria
+    sort: manual
+    unit: [гайд, гайда, гайдов]
+  tutorials:
+    label: Обучения
+    description: Практика для тех, кто уже освоился — бой, прокачка и командная игра.
+    accent: sunglow
+    sort: manual
+    unit: [обучение, обучения, обучений]
+  updates:
+    label: Обновления
+    description: Список изменений сервера — новые стенды, механики, баланс и исправления.
+    accent: wisteria
+    sort: date
+    unit: [обновление, обновления, обновлений]
+  articles:
+    label: Статьи
+    description: Лор, разборы и подборки по вселенной JoJo и нашему серверу.
+    accent: sunglow
+    sort: manual
+    unit: [статья, статьи, статей]

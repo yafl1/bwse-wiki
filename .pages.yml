@@ -1,0 +1,296 @@
+# Конфигурация редактора Pages CMS (app.pagescms.org).
+# Коллекции соответствуют папкам в content/, файл «Настройки сайта» — site.config.yml.
+# Интерфейс редактора — на русском.
+content:
+  - name: guides
+    label: Гайды
+    type: collection
+    path: content/guides
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, order]
+    fields:
+      - name: title
+        label: Заголовок
+        type: string
+        required: true
+      - name: description
+        label: Краткое описание
+        type: text
+      - name: date
+        label: Дата
+        type: date
+      - name: order
+        label: Порядок в разделе (меньше — выше)
+        type: number
+        default: 10
+      - name: author
+        label: Автор
+        type: string
+        default: Администрация
+      - name: tags
+        label: Теги
+        type: string
+        list: true
+      - name: draft
+        label: Черновик (не показывать на сайте)
+        type: boolean
+        default: false
+      - name: body
+        label: Текст статьи
+        type: rich-text
+
+  - name: tutorials
+    label: Обучения
+    type: collection
+    path: content/tutorials
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, order]
+    fields:
+      - name: title
+        label: Заголовок
+        type: string
+        required: true
+      - name: description
+        label: Краткое описание
+        type: text
+      - name: date
+        label: Дата
+        type: date
+      - name: order
+        label: Порядок в разделе (меньше — выше)
+        type: number
+        default: 10
+      - name: author
+        label: Автор
+        type: string
+        default: Администрация
+      - name: tags
+        label: Теги
+        type: string
+        list: true
+      - name: draft
+        label: Черновик (не показывать на сайте)
+        type: boolean
+        default: false
+      - name: body
+        label: Текст статьи
+        type: rich-text
+
+  - name: updates
+    label: Обновления
+    type: collection
+    path: content/updates
+    filename: "{primary}.md"
+    view:
+      fields: [title, date]
+    fields:
+      - name: title
+        label: Заголовок
+        type: string
+        required: true
+      - name: description
+        label: Краткое описание
+        type: text
+      - name: date
+        label: Дата
+        type: date
+      - name: author
+        label: Автор
+        type: string
+        default: Администрация
+      - name: tags
+        label: Теги
+        type: string
+        list: true
+      - name: draft
+        label: Черновик (не показывать на сайте)
+        type: boolean
+        default: false
+      - name: body
+        label: Текст обновления
+        type: rich-text
+
+  - name: articles
+    label: Статьи
+    type: collection
+    path: content/articles
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, order]
+    fields:
+      - name: title
+        label: Заголовок
+        type: string
+        required: true
+      - name: description
+        label: Краткое описание
+        type: text
+      - name: date
+        label: Дата
+        type: date
+      - name: order
+        label: Порядок в разделе (меньше — выше)
+        type: number
+        default: 10
+      - name: author
+        label: Автор
+        type: string
+        default: Редакция
+      - name: tags
+        label: Теги
+        type: string
+        list: true
+      - name: draft
+        label: Черновик (не показывать на сайте)
+        type: boolean
+        default: false
+      - name: body
+        label: Текст статьи
+        type: rich-text
+
+  - name: settings
+    label: Настройки сайта
+    type: file
+    path: site.config.yml
+    fields:
+      - name: title
+        label: Название сайта
+        type: string
+        required: true
+      - name: subtitle
+        label: Подзаголовок
+        type: string
+        default: База знаний
+      - name: description
+        label: Описание сайта (для поисковиков)
+        type: text
+      - name: home_title
+        label: Заголовок главной страницы
+        type: string
+      - name: home_intro
+        label: Приветственный текст на главной
+        type: text
+      - name: links
+        label: Полезные ссылки в меню
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Название ссылки
+            type: string
+          - name: url
+            label: Адрес (https://...)
+            type: string
+          - name: icon
+            label: Иконка
+            type: select
+            options:
+              values:
+                - { value: discord, label: Discord }
+                - { value: pencil, label: Карандаш (редактор) }
+      - name: sections
+        label: Разделы
+        type: object
+        fields:
+          - name: guides
+            label: Гайды
+            type: object
+            fields:
+              - name: label
+                label: Название раздела
+                type: string
+              - name: description
+                label: Описание раздела
+                type: text
+              - name: accent
+                label: Цвет акцента
+                type: select
+                options:
+                  values:
+                    - { value: wisteria, label: Сиреневый (Wisteria) }
+                    - { value: sunglow, label: Жёлтый (Sunglow) }
+              - name: sort
+                type: string
+                hidden: true
+              - name: unit
+                type: string
+                list: true
+                hidden: true
+          - name: tutorials
+            label: Обучения
+            type: object
+            fields:
+              - name: label
+                label: Название раздела
+                type: string
+              - name: description
+                label: Описание раздела
+                type: text
+              - name: accent
+                label: Цвет акцента
+                type: select
+                options:
+                  values:
+                    - { value: wisteria, label: Сиреневый (Wisteria) }
+                    - { value: sunglow, label: Жёлтый (Sunglow) }
+              - name: sort
+                type: string
+                hidden: true
+              - name: unit
+                type: string
+                list: true
+                hidden: true
+          - name: updates
+            label: Обновления
+            type: object
+            fields:
+              - name: label
+                label: Название раздела
+                type: string
+              - name: description
+                label: Описание раздела
+                type: text
+              - name: accent
+                label: Цвет акцента
+                type: select
+                options:
+                  values:
+                    - { value: wisteria, label: Сиреневый (Wisteria) }
+                    - { value: sunglow, label: Жёлтый (Sunglow) }
+              - name: sort
+                type: string
+                hidden: true
+              - name: unit
+                type: string
+                list: true
+                hidden: true
+          - name: articles
+            label: Статьи
+            type: object
+            fields:
+              - name: label
+                label: Название раздела
+                type: string
+              - name: description
+                label: Описание раздела
+                type: text
+              - name: accent
+                label: Цвет акцента
+                type: select
+                options:
+                  values:
+                    - { value: wisteria, label: Сиреневый (Wisteria) }
+                    - { value: sunglow, label: Жёлтый (Sunglow) }
+              - name: sort
+                type: string
+                hidden: true
+              - name: unit
+                type: string
+                list: true
+                hidden: true
+
+media:
+  input: public/images/uploads
+  output: /images/uploads

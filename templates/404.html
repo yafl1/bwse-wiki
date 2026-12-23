@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Страница не найдена — {{ site.title }}{% endblock %}
+
+{% block content %}
+<div class="content-wrap content-wrap--single accent-sunglow">
+  <div class="content-col">
+    <section class="not-found">
+      <div class="not-found-code" aria-hidden="true">404</div>
+      <h1>Эта страница куда-то исчезла</h1>
+      <p class="content-lead">Возможно, ссылка устарела или в адресе опечатка. Вернись на главную или выбери нужный раздел в меню слева.</p>
+      <div class="not-found-actions">
+        <a class="btn btn-accent" href="{{ rel('') }}">На главную <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="{{ rel('guides/') }}">К гайдам</a>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
