@@ -9,8 +9,8 @@ home_intro: >-
   обновления и статьи. Самые важные материалы вынесены на главную, остальные
   всегда доступны в меню слева.
 links:
-  - label: Discord сервера
-    url: https://discord.gg/
+  - label: Discord сервер
+    url: https://discord.gg/9S4UrNMdbs
     icon: discord
   - label: Редактор статей
     url: https://app.pagescms.org/
