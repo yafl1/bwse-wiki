@@ -36,9 +36,17 @@ content:
         label: Черновик (не показывать на сайте)
         type: boolean
         default: false
+      - name: video
+        label: Видео к статье (необязательно)
+        description: "Выберите загруженный mp4/webm — видео появится в начале статьи."
+        type: file
       - name: body
         label: Текст статьи
         type: rich-text
+        options:
+          extensions: [jpg, jpeg, png, gif, webp, avif, svg, mp4, webm, mov, m4v]
+          rename: safe
+          maxsize: 25MB
 
   - name: tutorials
     label: Обучения
@@ -74,9 +82,17 @@ content:
         label: Черновик (не показывать на сайте)
         type: boolean
         default: false
+      - name: video
+        label: Видео к статье (необязательно)
+        description: "Выберите загруженный mp4/webm — видео появится в начале статьи."
+        type: file
       - name: body
         label: Текст статьи
         type: rich-text
+        options:
+          extensions: [jpg, jpeg, png, gif, webp, avif, svg, mp4, webm, mov, m4v]
+          rename: safe
+          maxsize: 25MB
 
   - name: updates
     label: Обновления
@@ -108,9 +124,17 @@ content:
         label: Черновик (не показывать на сайте)
         type: boolean
         default: false
+      - name: video
+        label: Видео к статье (необязательно)
+        description: "Выберите загруженный mp4/webm — видео появится в начале статьи."
+        type: file
       - name: body
         label: Текст обновления
         type: rich-text
+        options:
+          extensions: [jpg, jpeg, png, gif, webp, avif, svg, mp4, webm, mov, m4v]
+          rename: safe
+          maxsize: 25MB
 
   - name: articles
     label: Статьи
@@ -146,9 +170,17 @@ content:
         label: Черновик (не показывать на сайте)
         type: boolean
         default: false
+      - name: video
+        label: Видео к статье (необязательно)
+        description: "Выберите загруженный mp4/webm — видео появится в начале статьи."
+        type: file
       - name: body
         label: Текст статьи
         type: rich-text
+        options:
+          extensions: [jpg, jpeg, png, gif, webp, avif, svg, mp4, webm, mov, m4v]
+          rename: safe
+          maxsize: 25MB
 
   - name: settings
     label: Настройки сайта
@@ -298,3 +330,6 @@ content:
 media:
   input: public/images/uploads
   output: /images/uploads
+  categories: [image, video]
+  rename: safe
+  maxsize: 25MB

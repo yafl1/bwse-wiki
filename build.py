@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Сборка статического сайта JOJO SERVER.
+"""Сборка статического сайта Bizarre World: Stand Evolution (BW:SE).
 
 Читает Markdown-файлы из content/, шаблоны из templates/ и складывает
 готовый сайт в dist/. Запуск:  python build.py
 """
 from __future__ import annotations
 
+import html as html_lib
 import json
 import os
 import re
 import shutil
 from datetime import date, datetime
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import markdown
 import yaml
@@ -31,6 +33,14 @@ MONTHS = (
 
 FRONT_MATTER_RE = re.compile(r"^---\s*\r?\n(.*?)\r?\n---\s*\r?\n", re.S)
 WORDS_RE = re.compile(r"[0-9A-Za-zА-Яа-яЁё]+")
+
+VIDEO_EXTENSIONS = (".mp4", ".webm", ".mov", ".m4v", ".ogv")
+IMG_TAG_RE = re.compile(r"<img\s+([^>]*?)/?>", re.I)
+ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
+PARAGRAPH_LINK_RE = re.compile(
+    r'<p>\s*<a href="(https?://[^"]+)"[^>]*>.*?</a>\s*</p>', re.S | re.I
+)
+VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{6,}$")
 
 
 def detect_base() -> str:
@@ -128,30 +138,132 @@ def reading_time(body: str) -> int:
     return max(1, round(words / 180))
 
 
+def is_video_url(url: str) -> bool:
+    path = url.split("#", 1)[0].split("?", 1)[0].lower()
+    return path.endswith(VIDEO_EXTENSIONS)
+
+
+def convert_video_images(html_text: str) -> str:
+    """Картинка со ссылкой на видеофайл (mp4/webm/...) превращается в плеер."""
+    def replace(match: re.Match) -> str:
+        attrs = dict(ATTR_RE.findall(match.group(1)))
+        src = attrs.get("src", "")
+        if not is_video_url(src):
+            return match.group(0)
+        alt = attrs.get("alt", "").strip()
+        caption = f"<figcaption>{alt}</figcaption>" if alt else ""
+        return (
+            '<figure class="media-video">'
+            f'<video controls playsinline preload="metadata" src="{src}"></video>'
+            f"{caption}</figure>"
+        )
+
+    result = IMG_TAG_RE.sub(replace, html_text)
+    # Убираем обёртку <p> вокруг плеера, чтобы не было <p><figure>…</figure></p>.
+    result = re.sub(
+        r'<p>\s*(<figure class="media-video">.*?</figure>)\s*</p>',
+        r"\1",
+        result,
+        flags=re.S,
+    )
+    return result
+
+
+def video_embed_url(url: str) -> str | None:
+    """Ссылка на YouTube или Rutube -> адрес для встроенного плеера."""
+    parsed = urlparse(url)
+    host = parsed.netloc.lower()
+    if host.startswith("www."):
+        host = host[4:]
+
+    if host == "youtu.be":
+        vid = parsed.path.lstrip("/").split("/")[0]
+        if vid and VIDEO_ID_RE.fullmatch(vid):
+            return f"https://www.youtube-nocookie.com/embed/{vid}"
+        return None
+
+    if host in ("youtube.com", "m.youtube.com", "music.youtube.com"):
+        vid = ""
+        if parsed.path == "/watch":
+            vid = parse_qs(parsed.query).get("v", [""])[0]
+        elif parsed.path.startswith(("/shorts/", "/embed/", "/live/")):
+            parts = parsed.path.split("/")
+            vid = parts[2] if len(parts) > 2 else ""
+        if vid and VIDEO_ID_RE.fullmatch(vid):
+            return f"https://www.youtube-nocookie.com/embed/{vid}"
+        return None
+
+    if host == "rutube.ru":
+        parts = [p for p in parsed.path.split("/") if p]
+        if len(parts) >= 2 and parts[0] == "video":
+            vid = parts[1]
+        elif len(parts) >= 3 and parts[0] == "play" and parts[1] == "embed":
+            vid = parts[2]
+        else:
+            vid = ""
+        if vid and VIDEO_ID_RE.fullmatch(vid):
+            return f"https://rutube.ru/play/embed/{vid}"
+        return None
+
+    return None
+
+
+def embed_video_links(html_text: str) -> str:
+    """Абзац, состоящий из одной ссылки на YouTube/Rutube, становится плеером."""
+    def replace(match: re.Match) -> str:
+        embed = video_embed_url(html_lib.unescape(match.group(1)))
+        if not embed:
+            return match.group(0)
+        return (
+            '<figure class="media-video"><div class="video-frame">'
+            f'<iframe src="{embed}" title="Видео" loading="lazy" '
+            'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
+            "allowfullscreen></iframe></div></figure>"
+        )
+
+    return PARAGRAPH_LINK_RE.sub(replace, html_text)
+
+
+def link_video_lines(body: str) -> str:
+    """Голые ссылки на YouTube/Rutube отдельной строкой делаем Markdown-ссылками."""
+    lines = []
+    for line in body.splitlines():
+        stripped = line.strip()
+        if stripped and " " not in stripped and video_embed_url(stripped):
+            lines.append(f"[{stripped}]({stripped})")
+        else:
+            lines.append(line)
+    return "\n".join(lines)
+
+
 def render_markdown(body: str, base: str) -> tuple[str, str]:
     md = markdown.Markdown(
         extensions=["extra", "sane_lists", "toc"],
         extension_configs={"toc": {"toc_depth": "2-3", "permalink": False}},
     )
-    html = md.convert(body)
+    html_text = md.convert(link_video_lines(body))
     toc = md.toc if getattr(md, "toc_tokens", None) else ""
+
+    # Видео: вставленное как картинка видеофайл или ссылка на YouTube/Rutube.
+    html_text = convert_video_images(html_text)
+    html_text = embed_video_links(html_text)
 
     # Корневые ссылки и картинки (например, /images/uploads/... из CMS)
     # должны учитывать базовый путь сайта на GitHub Pages.
     if base != "/":
-        html = re.sub(
+        html_text = re.sub(
             r'(src|href)="/(?!/)',
             lambda m: f'{m.group(1)}="{base}',
-            html,
+            html_text,
         )
 
     # Внешние ссылки открываем в новой вкладке.
-    html = re.sub(
+    html_text = re.sub(
         r'<a href="(https?://[^"]+)"',
         r'<a href="\1" target="_blank" rel="noopener"',
-        html,
+        html_text,
     )
-    return html, toc
+    return html_text, toc
 
 
 def parse_page(path: Path, section_meta: dict, base: str) -> dict | None:
@@ -174,6 +286,13 @@ def parse_page(path: Path, section_meta: dict, base: str) -> dict | None:
         order = int(raw_order) if raw_order not in (None, "") else 9999
     except (TypeError, ValueError):
         order = 9999
+
+    video = str(meta.get("video") or "").strip()
+    if video.startswith("/") and not video.startswith("//"):
+        video_src = base + video.lstrip("/")
+    else:
+        video_src = video
+
     return {
         "slug": slug,
         "title": meta.get("title") or slug.replace("-", " ").capitalize(),
@@ -188,6 +307,7 @@ def parse_page(path: Path, section_meta: dict, base: str) -> dict | None:
         "reading_time": reading_time(body),
         "html": html,
         "toc": toc,
+        "video_src": video_src,
         "section": section_meta["slug"],
         "section_meta": section_meta,
         "url": f"{base}{section_meta['slug']}/{slug}/",

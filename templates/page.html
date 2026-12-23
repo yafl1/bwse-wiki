@@ -40,6 +40,11 @@
       </header>
 
       <div class="prose">
+        {% if page.video_src %}
+        <figure class="media-video">
+          <video controls playsinline preload="metadata" src="{{ page.video_src }}"></video>
+        </figure>
+        {% endif %}
         {{ page.html | safe }}
       </div>
 
