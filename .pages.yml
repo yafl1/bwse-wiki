@@ -36,17 +36,53 @@ content:
         label: Черновик (не показывать на сайте)
         type: boolean
         default: false
-      - name: video
-        label: Видео к статье (необязательно)
-        description: "Выберите загруженный mp4/webm — видео появится в начале статьи."
-        type: file
-      - name: body
-        label: Текст статьи
-        type: rich-text
-        options:
-          extensions: [jpg, jpeg, png, gif, webp, avif, svg, mp4, webm, mov, m4v]
-          rename: safe
-          maxsize: 25MB
+      - name: blocks
+        label: Содержимое статьи (блоки)
+        description: "Добавляйте блоки в нужном порядке: текст, картинка или гифка, видео. Чтобы вставить файл после нужного абзаца, поставьте медиа-блок сразу после него."
+        type: block
+        list: true
+        blocks:
+          - name: text
+            label: Текст
+            fields:
+              - name: text
+                label: Текст
+                type: rich-text
+                options:
+                  extensions: [jpg, jpeg, png, gif, webp, avif, svg, mp4, webm, mov, m4v]
+                  rename: safe
+                  maxsize: 25MB
+          - name: image
+            label: Картинка или гифка
+            fields:
+              - name: file
+                label: Файл (jpg, png, gif, webp)
+                type: image
+                required: true
+              - name: caption
+                label: Подпись (необязательно)
+                type: string
+          - name: video
+            label: Видео (файл)
+            fields:
+              - name: file
+                label: Видеофайл (mp4, webm, mov)
+                type: file
+                required: true
+              - name: caption
+                label: Подпись (необязательно)
+                type: string
+          - name: embed
+            label: YouTube / Rutube
+            fields:
+              - name: url
+                label: Ссылка на видео
+                description: "Вставьте ссылку на YouTube или Rutube"
+                type: string
+                required: true
+              - name: caption
+                label: Подпись (необязательно)
+                type: string
 
   - name: tutorials
     label: Обучения
@@ -82,17 +118,53 @@ content:
         label: Черновик (не показывать на сайте)
         type: boolean
         default: false
-      - name: video
-        label: Видео к статье (необязательно)
-        description: "Выберите загруженный mp4/webm — видео появится в начале статьи."
-        type: file
-      - name: body
-        label: Текст статьи
-        type: rich-text
-        options:
-          extensions: [jpg, jpeg, png, gif, webp, avif, svg, mp4, webm, mov, m4v]
-          rename: safe
-          maxsize: 25MB
+      - name: blocks
+        label: Содержимое статьи (блоки)
+        description: "Добавляйте блоки в нужном порядке: текст, картинка или гифка, видео. Чтобы вставить файл после нужного абзаца, поставьте медиа-блок сразу после него."
+        type: block
+        list: true
+        blocks:
+          - name: text
+            label: Текст
+            fields:
+              - name: text
+                label: Текст
+                type: rich-text
+                options:
+                  extensions: [jpg, jpeg, png, gif, webp, avif, svg, mp4, webm, mov, m4v]
+                  rename: safe
+                  maxsize: 25MB
+          - name: image
+            label: Картинка или гифка
+            fields:
+              - name: file
+                label: Файл (jpg, png, gif, webp)
+                type: image
+                required: true
+              - name: caption
+                label: Подпись (необязательно)
+                type: string
+          - name: video
+            label: Видео (файл)
+            fields:
+              - name: file
+                label: Видеофайл (mp4, webm, mov)
+                type: file
+                required: true
+              - name: caption
+                label: Подпись (необязательно)
+                type: string
+          - name: embed
+            label: YouTube / Rutube
+            fields:
+              - name: url
+                label: Ссылка на видео
+                description: "Вставьте ссылку на YouTube или Rutube"
+                type: string
+                required: true
+              - name: caption
+                label: Подпись (необязательно)
+                type: string
 
   - name: updates
     label: Обновления
@@ -124,17 +196,53 @@ content:
         label: Черновик (не показывать на сайте)
         type: boolean
         default: false
-      - name: video
-        label: Видео к статье (необязательно)
-        description: "Выберите загруженный mp4/webm — видео появится в начале статьи."
-        type: file
-      - name: body
-        label: Текст обновления
-        type: rich-text
-        options:
-          extensions: [jpg, jpeg, png, gif, webp, avif, svg, mp4, webm, mov, m4v]
-          rename: safe
-          maxsize: 25MB
+      - name: blocks
+        label: Содержимое статьи (блоки)
+        description: "Добавляйте блоки в нужном порядке: текст, картинка или гифка, видео. Чтобы вставить файл после нужного абзаца, поставьте медиа-блок сразу после него."
+        type: block
+        list: true
+        blocks:
+          - name: text
+            label: Текст
+            fields:
+              - name: text
+                label: Текст
+                type: rich-text
+                options:
+                  extensions: [jpg, jpeg, png, gif, webp, avif, svg, mp4, webm, mov, m4v]
+                  rename: safe
+                  maxsize: 25MB
+          - name: image
+            label: Картинка или гифка
+            fields:
+              - name: file
+                label: Файл (jpg, png, gif, webp)
+                type: image
+                required: true
+              - name: caption
+                label: Подпись (необязательно)
+                type: string
+          - name: video
+            label: Видео (файл)
+            fields:
+              - name: file
+                label: Видеофайл (mp4, webm, mov)
+                type: file
+                required: true
+              - name: caption
+                label: Подпись (необязательно)
+                type: string
+          - name: embed
+            label: YouTube / Rutube
+            fields:
+              - name: url
+                label: Ссылка на видео
+                description: "Вставьте ссылку на YouTube или Rutube"
+                type: string
+                required: true
+              - name: caption
+                label: Подпись (необязательно)
+                type: string
 
   - name: articles
     label: Статьи
@@ -170,17 +278,53 @@ content:
         label: Черновик (не показывать на сайте)
         type: boolean
         default: false
-      - name: video
-        label: Видео к статье (необязательно)
-        description: "Выберите загруженный mp4/webm — видео появится в начале статьи."
-        type: file
-      - name: body
-        label: Текст статьи
-        type: rich-text
-        options:
-          extensions: [jpg, jpeg, png, gif, webp, avif, svg, mp4, webm, mov, m4v]
-          rename: safe
-          maxsize: 25MB
+      - name: blocks
+        label: Содержимое статьи (блоки)
+        description: "Добавляйте блоки в нужном порядке: текст, картинка или гифка, видео. Чтобы вставить файл после нужного абзаца, поставьте медиа-блок сразу после него."
+        type: block
+        list: true
+        blocks:
+          - name: text
+            label: Текст
+            fields:
+              - name: text
+                label: Текст
+                type: rich-text
+                options:
+                  extensions: [jpg, jpeg, png, gif, webp, avif, svg, mp4, webm, mov, m4v]
+                  rename: safe
+                  maxsize: 25MB
+          - name: image
+            label: Картинка или гифка
+            fields:
+              - name: file
+                label: Файл (jpg, png, gif, webp)
+                type: image
+                required: true
+              - name: caption
+                label: Подпись (необязательно)
+                type: string
+          - name: video
+            label: Видео (файл)
+            fields:
+              - name: file
+                label: Видеофайл (mp4, webm, mov)
+                type: file
+                required: true
+              - name: caption
+                label: Подпись (необязательно)
+                type: string
+          - name: embed
+            label: YouTube / Rutube
+            fields:
+              - name: url
+                label: Ссылка на видео
+                description: "Вставьте ссылку на YouTube или Rutube"
+                type: string
+                required: true
+              - name: caption
+                label: Подпись (необязательно)
+                type: string
 
   - name: settings
     label: Настройки сайта

@@ -42,6 +42,30 @@ PARAGRAPH_LINK_RE = re.compile(
 )
 VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{6,}$")
 
+TRANSLIT = {
+    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e",
+    "ж": "zh", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",
+    "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
+    "ф": "f", "х": "h", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "sch",
+    "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
+}
+
+
+def make_slugify(used_ids: set[str]):
+    """Якоря заголовков: транслит с русского + уникальность в пределах статьи."""
+    def slugify(value: str, separator: str) -> str:
+        text = "".join(TRANSLIT.get(ch, ch) for ch in str(value).strip().lower())
+        slug = re.sub(r"[^a-z0-9]+", separator, text).strip(separator) or "section"
+        candidate = slug
+        counter = 2
+        while candidate in used_ids:
+            candidate = f"{slug}{separator}{counter}"
+            counter += 1
+        used_ids.add(candidate)
+        return candidate
+
+    return slugify
+
 
 def detect_base() -> str:
     """Базовый путь сайта.
@@ -236,10 +260,95 @@ def link_video_lines(body: str) -> str:
     return "\n".join(lines)
 
 
-def render_markdown(body: str, base: str) -> tuple[str, str]:
+def asset_url(value: str, base: str) -> str:
+    """Локальный путь из CMS (/images/uploads/...) с учётом базового пути сайта."""
+    value = value.strip()
+    if not value:
+        return ""
+    if value.startswith("/") and not value.startswith("//"):
+        return base + value.lstrip("/")
+    return value
+
+
+def render_blocks(blocks: list, base: str) -> tuple[str, str]:
+    """Содержимое статьи из блоков Pages CMS: текст, картинка/гифка, видео, YouTube/Rutube."""
+    parts: list[str] = []
+    tocs: list[str] = []
+    used_ids: set[str] = set()
+
+    for block in blocks:
+        if not isinstance(block, dict):
+            continue
+        kind = str(block.get("_block") or block.get("type") or "text")
+        caption = str(block.get("caption") or "").strip()
+        cap_html = (
+            f"<figcaption>{html_lib.escape(caption)}</figcaption>" if caption else ""
+        )
+
+        if kind == "text":
+            text = str(block.get("text") or "")
+            if not text.strip():
+                continue
+            html_i, toc_i = render_markdown(text, base, used_ids)
+            parts.append(html_i)
+            if toc_i:
+                tocs.append(toc_i)
+
+        elif kind == "image":
+            src = asset_url(str(block.get("file") or ""), base)
+            if not src:
+                continue
+            alt = html_lib.escape(caption, quote=True)
+            parts.append(
+                '<figure class="media-image">'
+                f'<img src="{html_lib.escape(src, quote=True)}" alt="{alt}" loading="lazy">'
+                f"{cap_html}</figure>"
+            )
+
+        elif kind == "video":
+            src = asset_url(str(block.get("file") or ""), base)
+            if not src:
+                continue
+            parts.append(
+                '<figure class="media-video">'
+                f'<video controls playsinline preload="metadata" src="{html_lib.escape(src, quote=True)}"></video>'
+                f"{cap_html}</figure>"
+            )
+
+        elif kind == "embed":
+            url = str(block.get("url") or "").strip()
+            embed = video_embed_url(url) if url else None
+            if embed:
+                parts.append(
+                    '<figure class="media-video"><div class="video-frame">'
+                    f'<iframe src="{embed}" title="Видео" loading="lazy" '
+                    'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
+                    "allowfullscreen></iframe></div>"
+                    f"{cap_html}</figure>"
+                )
+            elif url:
+                safe_url = html_lib.escape(url, quote=True)
+                parts.append(
+                    f'<p><a href="{safe_url}" target="_blank" rel="noopener">{html_lib.escape(url)}</a></p>'
+                )
+
+    return "\n".join(parts), "\n".join(tocs)
+
+
+def render_markdown(
+    body: str, base: str, used_ids: set[str] | None = None
+) -> tuple[str, str]:
+    if used_ids is None:
+        used_ids = set()
     md = markdown.Markdown(
         extensions=["extra", "sane_lists", "toc"],
-        extension_configs={"toc": {"toc_depth": "2-3", "permalink": False}},
+        extension_configs={
+            "toc": {
+                "toc_depth": "2-3",
+                "permalink": False,
+                "slugify": make_slugify(used_ids),
+            }
+        },
     )
     html_text = md.convert(link_video_lines(body))
     toc = md.toc if getattr(md, "toc_tokens", None) else ""
@@ -278,7 +387,18 @@ def parse_page(path: Path, section_meta: dict, base: str) -> dict | None:
     if meta.get("draft") is True:
         return None
 
-    html, toc = render_markdown(body, base)
+    blocks = meta.get("blocks") or []
+    if isinstance(blocks, list) and blocks:
+        html, toc = render_blocks(blocks, base)
+        reading_source = " ".join(
+            str(b.get("text") or "") + " " + str(b.get("caption") or "")
+            for b in blocks
+            if isinstance(b, dict)
+        )
+    else:
+        html, toc = render_markdown(body, base)
+        reading_source = body
+
     raw_date = meta.get("date")
     slug = path.stem
     raw_order = meta.get("order")
@@ -304,7 +424,7 @@ def parse_page(path: Path, section_meta: dict, base: str) -> dict | None:
         "author": meta.get("author") or "",
         "tags": meta.get("tags") or [],
         "order": order,
-        "reading_time": reading_time(body),
+        "reading_time": reading_time(reading_source),
         "html": html,
         "toc": toc,
         "video_src": video_src,

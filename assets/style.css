@@ -1038,10 +1038,29 @@ a.side-heading:hover {
   border-radius: 12px;
 }
 
-/* Видео в статье: загруженные файлы и встроенные плееры YouTube/Rutube */
+/* Медиа-блоки в статье: картинки/гифки, видеофайлы, плееры YouTube/Rutube */
 
+.prose .media-image,
 .prose .media-video {
   margin: 1.3em 0;
+}
+
+.prose .media-image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+
+.prose .media-image figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .prose .media-video video {
@@ -1081,6 +1100,7 @@ a.side-heading:hover {
   border: 0;
 }
 
+.prose > .media-image:first-child,
 .prose > .media-video:first-child {
   margin-top: 0;
 }
