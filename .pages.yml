@@ -162,7 +162,7 @@ content:
       - name: short_title
         label: Короткое название в верхней панели
         type: string
-        default: BW:SE Wiki
+        default: "BW:SE"
       - name: subtitle
         label: Подзаголовок
         type: string

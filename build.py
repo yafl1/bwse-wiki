@@ -314,7 +314,7 @@ def main() -> None:
         }
         for p in all_pages
     ]
-    search_js = "window.BWC_SEARCH = " + json.dumps(
+    search_js = "window.BWSE_SEARCH = " + json.dumps(
         search_index, ensure_ascii=False
     ).replace("</", "<\\/") + ";\n"
     assets_out = DIST_DIR / "assets"

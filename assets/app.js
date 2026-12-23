@@ -10,7 +10,7 @@
   var searchToggle = doc.querySelector(".search-toggle");
   var searchInput = doc.getElementById("site-search");
   var resultsBox = doc.getElementById("search-results");
-  var index = Array.isArray(window.BWC_SEARCH) ? window.BWC_SEARCH : [];
+  var index = Array.isArray(window.BWSE_SEARCH) ? window.BWSE_SEARCH : [];
 
   /* ------------------------------------------------------------------
      Боковое меню на телефоне
