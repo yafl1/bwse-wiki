@@ -159,6 +159,10 @@ content:
         label: Название сайта
         type: string
         required: true
+      - name: short_title
+        label: Короткое название в верхней панели
+        type: string
+        default: BW:SE Wiki
       - name: subtitle
         label: Подзаголовок
         type: string

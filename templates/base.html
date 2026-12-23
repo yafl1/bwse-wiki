@@ -18,7 +18,7 @@
   <header class="topbar" id="topbar">
     <a class="topbar-brand" href="{{ rel('') }}" aria-label="{{ site.title }} — на главную">
       <img class="topbar-logo" src="{{ rel('assets/logo.png') }}" alt="BWC" width="420" height="306">
-      <span class="topbar-name">{{ site.title }}</span>
+      <span class="topbar-name">{{ site.short_title or site.title }}</span>
     </a>
 
     <div class="topbar-search" id="topbar-search">
