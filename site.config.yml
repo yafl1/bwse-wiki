@@ -13,6 +13,12 @@ links:
   - label: Discord сервер
     url: https://discord.gg/9S4UrNMdbs
     icon: discord
+  - label: Garry's Mod
+    url: https://store.steampowered.com/app/4000/Garrys_Mod/
+    icon: gmod
+  - label: YouTube
+    url: https://www.youtube.com/
+    icon: youtube
 sections:
   guides:
     label: Гайды

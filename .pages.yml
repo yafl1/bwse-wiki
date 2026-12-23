@@ -225,6 +225,8 @@ content:
             options:
               values:
                 - { value: discord, label: Discord }
+                - { value: youtube, label: YouTube }
+                - { value: gmod, label: Garry's Mod }
                 - { value: pencil, label: Карандаш (редактор) }
       - name: sections
         label: Разделы
