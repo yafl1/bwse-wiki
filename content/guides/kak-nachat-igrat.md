@@ -19,8 +19,7 @@ blocks:
       в Steam и установить
 
 
-      \[Страница
-      игры\]([https://store.steampowered.com/app/4000)](https://store.steampowered.com/app/4000)
+      [Страница игры](https://store.steampowered.com/app/4000)
     _block: text
   - text: "## Подключение к серверу"
     _block: text
@@ -37,8 +36,8 @@ blocks:
   - text: >-
       Если вы вводите команду и вас не подключает к серверу, то скорее - всего
       администрация проводит технические работы и сервер будет в скором времени
-      доступен. Увидеть статус работ можно в \[официальном discord
-      сервере\]([https://discord.gg/rBq7kKGCYG)](https://discord.gg/rBq7kKGCYG)
+      доступен. Увидеть статус работ можно в [официальном discord
+      сервере.](https://discord.gg/rBq7kKGCYG)
     _block: text
   - text: "## Первые шаги"
     _block: text
